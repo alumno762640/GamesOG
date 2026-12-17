@@ -1,0 +1,8 @@
+[
+ {"slug":"pit-120","nombre":"Pit 120","marca":"Nordic","gb":120,"lectura":500,"escritura":320,"tbw":60,"precio":18.00,"rareza":"Común","color":"#8a94a3"},
+ {"slug":"pit-250","nombre":"Pit 250","marca":"Nordic","gb":250,"lectura":520,"escritura":450,"tbw":100,"precio":29.00,"rareza":"Común","color":"#8a94a3"},
+ {"slug":"sprint-500","nombre":"Sprint 500","marca":"Apex","gb":500,"lectura":540,"escritura":500,"tbw":300,"precio":49.00,"rareza":"Rara","color":"#3da5ff"},
+ {"slug":"sprint-1tb","nombre":"Sprint 1 TB","marca":"Apex","gb":1000,"lectura":560,"escritura":520,"tbw":600,"precio":89.00,"rareza":"Épica","color":"#b66dff"},
+ {"slug":"grand-prix-2tb","nombre":"Grand Prix 2 TB","marca":"Apex","gb":2000,"lectura":560,"escritura":530,"tbw":1200,"precio":169.00,"rareza":"Épica","color":"#b66dff"},
+ {"slug":"ring-4tb","nombre":"Ring 4 TB","marca":"Ring","gb":4000,"lectura":560,"escritura":535,"tbw":2400,"precio":329.00,"rareza":"Legendaria","color":"#f3d477"}
+]

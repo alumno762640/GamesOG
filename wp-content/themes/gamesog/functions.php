@@ -30,6 +30,11 @@ add_action("wp","gamesog_use_local_product_art");
 function gamesog_product_art() {
  global $product;
  if (!$product) return;
+ if (gamesog_ssd_is($product)) {
+  $ssd = sanitize_file_name((string) $product->get_meta("_gamesog_ssd_slug"));
+  echo '<div class="images gamesog-product-gallery"><figure><img class="wp-post-image" src="' . esc_url(get_template_directory_uri() . "/assets/images/ssd/" . $ssd . ".png") . '" alt="' . esc_attr($product->get_name()) . ' con su tarjeta de juego" fetchpriority="high"><figcaption>Maqueta académica de un soporte de coleccionista; el disco se entrega vacío.</figcaption></figure></div>';
+  return;
+ }
  if ($product->get_image_id()) {
   $image = wp_get_attachment_image($product->get_image_id(), "woocommerce_single", false, ["alt" => "Maqueta de presentación para " . $product->get_name(), "fetchpriority" => "high", "data-gamesog-mockup" => "1", "data-gamesog-title" => $product->get_name(), "data-gamesog-slug" => $product->get_slug(), "data-gamesog-cover" => get_template_directory_uri() . "/assets/images/optimized/covers/" . $product->get_slug() . ".jpg", "data-gamesog-format" => $product->get_meta("_gamesog_format") ?: "DVD", "data-gamesog-design" => $product->get_meta("_gamesog_design_filter") ?: "basico"]);
   echo '<div class="images gamesog-product-gallery"><figure>' . $image . '<figcaption>Maqueta de producto para fines académicos; no implica afiliación con los titulares del juego.</figcaption></figure></div>';

@@ -2,14 +2,16 @@
 /**
  * Plugin Name: GamesOG Core
  * Description: Catálogo, personalización y flujo de demostración de GamesOG.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  * Text Domain: gamesog
  */
 if (!defined("ABSPATH")) exit;
-define("GAMESOG_VERSION","1.3.0");
+define("GAMESOG_VERSION","1.4.0");
 if(!defined("GAMESOG_PRIVATE_DIR"))define("GAMESOG_PRIVATE_DIR","/var/private/gamesog-evidence");
+
+require_once __DIR__ . "/includes/bahia-ssd.php";
 
 function gamesog_games() {
  return [
@@ -66,10 +68,10 @@ add_action("woocommerce_product_options_general_product_data",function(){global 
 add_action("woocommerce_admin_process_product_object",function($product){if(isset($_POST["_gamesog_fee"]))$product->update_meta_data("_gamesog_fee",wc_format_decimal(wp_unslash($_POST["_gamesog_fee"])));$product->update_meta_data("_gamesog_special_available",!empty($_POST["_gamesog_special_available"])?"yes":"no");});
 
 add_action("woocommerce_before_add_to_cart_button","gamesog_product_options");
-add_action("woocommerce_single_product_summary",function(){echo '<p class="gamesog-product-context">Servicio académico de presentación para personas que ya poseen el juego. Esta ficha no ofrece el videojuego ni una licencia; tampoco promete compatibilidad, uso sin conexión o eliminación de DRM.</p>';},21);
+add_action("woocommerce_single_product_summary",function(){global $product;if(gamesog_ssd_is($product)){echo '<p class="gamesog-product-context">Soporte de coleccionista SSD SATA para la Bahía SSD. Se entrega vacío: no incluye videojuegos, licencias ni descargas. Pedido de demostración sin cobro ni envío.</p>';return;}echo '<p class="gamesog-product-context">Servicio académico de presentación para personas que ya poseen el juego. Esta ficha no ofrece el videojuego ni una licencia; tampoco promete compatibilidad, uso sin conexión o eliminación de DRM.</p>';},21);
 function gamesog_product_options(){
  global $product;
- if(!$product||!$product->is_purchasable())return;
+ if(!$product||!$product->is_purchasable()||gamesog_ssd_is($product))return;
  wp_nonce_field("gamesog_add_to_cart_".$product->get_id(),"gamesog_config_nonce",false);
  $format=$product->get_meta("_gamesog_format")?:"DVD";
  $formats=gamesog_available_formats();
@@ -107,13 +109,14 @@ function gamesog_product_options(){
  echo '<p class="gamesog-price-note" data-price-summary data-base-price="'.esc_attr((string)$base).'" data-special-price="'.esc_attr((string)$fee).'">Precio estimado: <strong data-price-total>'.wp_kses_post(wc_price($base)).'</strong>. Importe de servicio simulado; el precio final se valida y calcula en el servidor.</p></div>';
 }
 add_filter("woocommerce_add_to_cart_validation",function($ok,$product_id){
- $p=wc_get_product($product_id);$formats=gamesog_available_formats();$colors=gamesog_available_colors();
+ $p=wc_get_product($product_id);if(gamesog_ssd_is($p))return $ok;$formats=gamesog_available_formats();$colors=gamesog_available_colors();
  $format=isset($_POST["gamesog_format"])?sanitize_text_field(wp_unslash($_POST["gamesog_format"])):"";$design=isset($_POST["gamesog_design"])?sanitize_key(wp_unslash($_POST["gamesog_design"])):"";$color=isset($_POST["gamesog_color"])?sanitize_key(wp_unslash($_POST["gamesog_color"])):"";$nonce=isset($_POST["gamesog_config_nonce"])?sanitize_text_field(wp_unslash($_POST["gamesog_config_nonce"])):"";
  $specialAvailable=$p&&gamesog_has_special_design($p);
  if(!$p||!$nonce||!wp_verify_nonce($nonce,"gamesog_add_to_cart_".$product_id)||!isset($formats[$format])||!in_array($design,$specialAvailable?["basico","especial"]:["basico"],true)||($design==="basico"&&!isset($colors[$color]))){wc_add_notice("Revisa las opciones de personalización.","error");return false;}
  return $ok;
 },10,2);
 add_filter("woocommerce_add_cart_item_data",function($data,$product_id){
+ if(gamesog_ssd_is(wc_get_product($product_id)))return $data;
  $design=sanitize_key(wp_unslash($_POST["gamesog_design"]));$color=$design==="especial"?"fijo":sanitize_key(wp_unslash($_POST["gamesog_color"]));$data["gamesog_config"]=["formato"=>sanitize_text_field(wp_unslash($_POST["gamesog_format"])),"diseno"=>$design,"color"=>$color];$data["gamesog_key"]=wp_hash($product_id.wp_json_encode($data["gamesog_config"]));return $data;
 },10,2);
 add_filter("woocommerce_get_cart_item_from_session",function($item,$values){if(isset($values["gamesog_config"]))$item["gamesog_config"]=$values["gamesog_config"];if(isset($values["gamesog_key"]))$item["gamesog_key"]=$values["gamesog_key"];return $item;},10,2);

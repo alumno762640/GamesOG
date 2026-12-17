@@ -42,6 +42,7 @@ compose --profile tools run --rm -T wpcli language plugin install woocommerce es
 compose --profile tools run --rm -T wpcli theme activate gamesog
 compose --profile tools run --rm -T wpcli plugin activate gamesog-core
 compose --profile tools run --rm -T wpcli eval 'gamesog_seed();'
+compose --profile tools run --rm -T wpcli eval 'gamesog_ssd_seed();'
 compose --profile tools run --rm -T wpcli option update blog_public 0
 compose --profile tools run --rm -T wpcli option update permalink_structure '/%postname%/'
 compose --profile tools run --rm -T wpcli rewrite flush
